@@ -24,7 +24,10 @@ jobs:
 
       - name: Build JAR
         run: |
-          gradle build --no-daemon --stacktrace
+          gradle clean build jar --no-daemon --stacktrace
+          echo "=== build directory ==="
+          ls -la build || true
+          echo "=== build/libs ==="
           ls -la build/libs || true
 
       - name: Upload JAR
