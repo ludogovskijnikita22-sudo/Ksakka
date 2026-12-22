@@ -22,11 +22,9 @@ jobs:
         with:
           gradle-version: 6.8.1
 
-      - name: Build JAR
+      - name: Build and Reobfuscate
         run: |
-          gradle clean build jar --no-daemon --stacktrace
-          echo "=== build directory ==="
-          ls -la build || true
+          gradle clean build reobfJar --no-daemon --stacktrace
           echo "=== build/libs ==="
           ls -la build/libs || true
 
