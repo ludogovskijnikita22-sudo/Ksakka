@@ -19,6 +19,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.lwjgl.opengl.GL11;
 
 @Mod(WraithMod.MOD_ID)
 public class WraithMod {
@@ -62,21 +63,24 @@ public class WraithMod {
         }
 
         @Override
-        public void init() {
-            baseX = (this.width - btnW) / 2;
-            baseY = this.height / 2 - 28;
+        public void init(Minecraft mc, int width, int height) {
+            super.init(mc, width, height);
+            this.baseX = (width - btnW) / 2;
+            this.baseY = height / 2 - 28;
+        }
+
+        @Override
+        public void renderBackground(MatrixStack ms) {
+            // отключаем ванильный градиент
         }
 
         @Override
         public void render(MatrixStack ms, int mouseX, int mouseY, float pt) {
-            // 1. Background image (stretched) + purple tint like on screenshot
             renderBackgroundImage();
             fillRect(0, 0, width, height, 0x443F2F6B);
 
-            // 2. Top-left watermark "WraithClient"
             drawWatermark(ms, 28, 26);
 
-            // 3. Buttons
             int y = baseY;
             drawMenuButton(ms, baseX, y, btnW, btnH, "Одиночная игра", mouseX, mouseY);
             y += btnH + gap;
@@ -88,8 +92,6 @@ public class WraithMod {
             int halfW = (btnW - gap) / 2;
             drawMenuButton(ms, baseX, y, halfW, btnH, "Настройки...", mouseX, mouseY);
             drawMenuButton(ms, baseX + halfW + gap, y, halfW, btnH, "Выйти из игры", mouseX, mouseY);
-
-            super.render(ms, mouseX, mouseY, pt);
         }
 
         private void drawMenuButton(MatrixStack ms, int x, int y, int w, int h, String text, int mouseX, int mouseY) {
@@ -137,6 +139,12 @@ public class WraithMod {
             return super.mouseClicked(mouseX, mouseY, button);
         }
 
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            if (keyCode == 256) return true; // ESC не закрывает меню
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+
         private boolean isHover(double mx, double my, int x, int y, int w, int h) {
             return mx >= x && mx <= x + w && my >= y && my <= y + h;
         }
@@ -148,7 +156,7 @@ public class WraithMod {
 
             Tessellator tess = Tessellator.getInstance();
             BufferBuilder bb = tess.getBuffer();
-            bb.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bb.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bb.vertex(0, height, 0).uv(0f, 1f).color(255, 255, 255, 255).endVertex();
             bb.vertex(width, height, 0).uv(1f, 1f).color(255, 255, 255, 255).endVertex();
             bb.vertex(width, 0, 0).uv(1f, 0f).color(255, 255, 255, 255).endVertex();
@@ -159,22 +167,20 @@ public class WraithMod {
         }
 
         private void drawWatermark(MatrixStack ms, int x, int y) {
-            ms.pushPose();
+            ms.push();
             ms.scale(2.6f, 2.6f, 1f);
 
             float sx = x / 2.6f;
             float sy = y / 2.6f;
             String text = "WraithClient";
 
-            // outline/glow
             mc.font.drawShadow(ms, text, sx - 1, sy, 0x443B2A6E);
             mc.font.drawShadow(ms, text, sx + 1, sy, 0x443B2A6E);
             mc.font.drawShadow(ms, text, sx, sy - 1, 0x443B2A6E);
             mc.font.drawShadow(ms, text, sx, sy + 1, 0x443B2A6E);
-
-            // fill
             mc.font.drawShadow(ms, text, sx, sy, 0x99D8CEFF);
-            ms.popPose();
+
+            ms.pop();
         }
     }
 
@@ -194,6 +200,10 @@ public class WraithMod {
         }
 
         @Override
+        public void renderBackground(MatrixStack ms) {
+        }
+
+        @Override
         public void render(MatrixStack ms, int mouseX, int mouseY, float pt) {
             fillRect(0, 0, width, height, 0xAA070A12);
 
@@ -205,7 +215,7 @@ public class WraithMod {
 
             int bw = 200, bh = 20;
             int bx = (width - bw) / 2;
-            int by = height / 2f - 10;
+            int by = height / 2 - 10;
 
             boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
             fillRounded(bx, by, bw, bh, 3, hover ? 0xEE18181F : 0xE60D0D11);
@@ -213,15 +223,13 @@ public class WraithMod {
 
             String back = "Назад";
             mc.font.drawShadow(ms, back, bx + bw / 2f - mc.font.width(back) / 2f, by + 6, 0xFFFFFFFF);
-
-            super.render(ms, mouseX, mouseY, pt);
         }
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             int bw = 200, bh = 20;
             int bx = (width - bw) / 2;
-            int by = height / 2f - 10;
+            int by = height / 2 - 10;
             if (mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh) {
                 mc.setScreen(parent);
                 return true;
@@ -231,7 +239,7 @@ public class WraithMod {
 
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (keyCode == 256) { // ESC
+            if (keyCode == 256) {
                 mc.setScreen(parent);
                 return true;
             }
@@ -257,7 +265,7 @@ public class WraithMod {
 
         Tessellator tess = Tessellator.getInstance();
         BufferBuilder bb = tess.getBuffer();
-        bb.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bb.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_COLOR);
         bb.vertex(x, y2, 0).color(r, g, b, a).endVertex();
         bb.vertex(x2, y2, 0).color(r, g, b, a).endVertex();
         bb.vertex(x2, y, 0).color(r, g, b, a).endVertex();
