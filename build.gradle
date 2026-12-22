@@ -8,6 +8,7 @@ buildscript {
     }
 }
 
+// Плагин Java ДОЛЖЕН быть подключён до ForgeGradle и до блока jar
 apply plugin: 'java'
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
@@ -45,12 +46,12 @@ dependencies {
 jar {
     manifest {
         attributes([
-            "Specification-Title": "wraith",
-            "Specification-Vendor": "Wraith",
-            "Specification-Version": "1",
-            "Implementation-Title": project.name,
-            "Implementation-Version": project.version,
-            "Implementation-Vendor": "Wraith",
+            "Specification-Title"     : "wraith",
+            "Specification-Vendor"    : "Wraith",
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : "Wraith",
             "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
