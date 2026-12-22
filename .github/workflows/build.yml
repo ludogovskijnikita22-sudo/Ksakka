@@ -18,15 +18,19 @@ jobs:
           java-version: '8'
 
       - name: Setup Gradle 6.8.1
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 6.8.1
 
-      - name: Build
-        run: gradle build --no-daemon --stacktrace
+      - name: Build JAR
+        run: |
+          gradle build --no-daemon --stacktrace
+          ls -la build/libs || true
 
       - name: Upload JAR
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Wraith-Jar
           path: build/libs/*.jar
+          if-no-files-found: error
