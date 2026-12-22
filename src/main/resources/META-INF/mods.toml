@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All rights reserved"
+
+[[mods]]
+modId="wraith"
+version="1.0.0"
+displayName="Wraith Client"
+description='''Client-side utility client for 1.16.5'''
+
+[[dependencies.wraith]]
+    modId="forge"
+    mandatory=true
+    versionRange="[36,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.wraith]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.16.5,1.16.6)"
+    ordering="NONE"
+    side="CLIENT"
